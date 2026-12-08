@@ -521,6 +521,27 @@
     .cm-modal-btn{flex:1}
   }
 
+  /* ---------- lampiran gambar pada komentar (1.52.16) ---------- */
+  .cm-attach{display:inline-flex; align-items:center; gap:8px; font:inherit; font-size:13.5px; font-weight:600;
+    color:var(--pink-700); background:#fff; border:1px dashed var(--pink-300); border-radius:10px; padding:7px 13px; cursor:pointer}
+  .cm-attach:hover{background:var(--pink-50); border-color:var(--pink-400)}
+  .cm-attach:disabled{opacity:.55; cursor:default}
+  .cm-attach svg{width:15px;height:15px}
+  .cm-hint{font-size:12.5px; color:#8a6472}
+  .cm-lampiran{display:flex; flex-wrap:wrap; gap:10px; margin:2px 0 10px}
+  .cm-thumb{position:relative; width:92px; height:92px; border-radius:12px; overflow:hidden; border:1px solid var(--line); background:#fff}
+  .cm-thumb img{width:100%; height:100%; object-fit:cover; display:block}
+  .cm-thumb button{position:absolute; top:4px; right:4px; width:22px; height:22px; border:0; border-radius:50%;
+    background:rgba(24,10,18,.72); color:#fff; font-size:14px; line-height:1; cursor:pointer; display:grid; place-items:center}
+  .cm-thumb.unggah{display:grid; place-items:center; font-size:12px; color:#8a6472}
+  .cm-foto{display:flex; flex-wrap:wrap; gap:8px; margin:9px 0 2px}
+  .cm-foto a{display:block; width:140px; height:140px; border-radius:12px; overflow:hidden; border:1px solid var(--line); background:#fff}
+  .cm-foto img{width:100%; height:100%; object-fit:cover; display:block; transition:transform .18s}
+  .cm-foto a:hover img{transform:scale(1.03)}
+  html[data-tema="gelap"] .cm-attach{background:#241a22; border-color:#4a3340; color:#f0a8c2}
+  html[data-tema="gelap"] .cm-hint{color:#a8838f}
+  html[data-tema="gelap"] .cm-thumb,html[data-tema="gelap"] .cm-foto a{border-color:#3b2a36; background:#241a22}
+
   /* ---------- TEMA GELAP untuk kolom komentar ---------- */
   html[data-tema="gelap"] .cm-card{background:#211823; border-color:#3b2a36}
   html[data-tema="gelap"] .cm-in,
@@ -811,7 +832,7 @@
           <li>Berikutnya, buka lewat <b>Launchpad</b> atau <b>Spotlight</b> (<span class="kbd">⌘</span> + <span class="kbd">Spasi</span>, ketik “AzurePet”).</li>
           <li>Kalau macOS 15 ke atas tidak menampilkan tombol Open: buka <b>System Settings → Privacy &amp; Security</b>, gulir ke bawah, klik <b>Open Anyway</b>.</li>
         </ol>
-        <p class="note-soft" style="margin:16px 0 0">Pilih <b>Apple Silicon</b> untuk Mac M1/M2/M3/M4, atau <b>Intel</b> untuk Mac prosesor Intel. Ragu? Buka <span class="kbd"></span> → About This Mac, lihat baris “Chip” atau “Processor”.</p>
+        <p class="note-soft" style="margin:16px 0 0">Pilih <b>Apple Silicon</b> untuk Mac M1/M2/M3/M4, atau <b>Intel</b> untuk Mac prosesor Intel. Ragu? Klik logo Apple di pojok kiri atas layar → “About This Mac”, lalu lihat baris “Chip” atau “Processor”.</p>
       </div>
 
       <div class="panel" id="p-win">
@@ -933,6 +954,15 @@
           <div class="cm-row">
             <span class="cm-count" id="cmCount">0/600</span>
           </div>
+          <div class="cm-lampiran" id="cmLampiran" hidden></div>
+          <div class="cm-row" style="gap:10px; flex-wrap:wrap; align-items:center">
+            <button class="cm-attach" id="cmAttach" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.4 11.05 12.3 20.2a5.5 5.5 0 0 1-7.8-7.8l9.2-9.2a3.6 3.6 0 0 1 5.1 5.1l-9.2 9.2a1.8 1.8 0 0 1-2.5-2.5l8.5-8.5"/></svg>
+              <span id="cmAttachLabel">Lampirkan gambar</span>
+            </button>
+            <input type="file" id="cmFile" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden>
+            <span class="cm-hint" id="cmHint">PNG, JPG, WEBP, GIF · maksimal 3 gambar, 5 MB per gambar</span>
+          </div>
           <div class="cm-status" id="cmStatus">
             <span class="titik"></span>
             <span id="cmStatusText">Anonim — komentar darimu tampil sebagai <b id="cmStatusName">username</b></span>
@@ -1049,7 +1079,7 @@
   "dipasang ke sistem · .pkg.tar.zst": "installed system-wide · .pkg.tar.zst",
   "tanpa pasang, klik dua kali · juga untuk Fedora/openSUSE": "no install, just double-click · also for Fedora/openSUSE",
   "Belum ditandatangani secara digital.": "Not digitally signed.",
-  "Windows akan menampilkan “Windows protected your PC” dan macOS akan menolak membuka aplikasinya pada percobaan pertama. Ini normal untuk aplikasi gratis tanpa sertifikat berbayar — caranya ada di bagian": "Windows will show “Windows protected your PC” and macOS will refuse to open the app the first time. That is normal for gratis apps without a paid certificate — the fix is in the",
+  "Windows akan menampilkan “Windows protected your PC” dan macOS akan menolak membuka aplikasinya pada percobaan pertama. Ini normal untuk aplikasi gratis tanpa sertifikat berbayar — caranya ada di bagian": "Windows will show “Windows protected your PC” and macOS will refuse to open the app the first time. That is normal for free apps without a paid certificate — the fix is in the",
   ". Kode sumbernya terbuka di GitHub.": ". The source code is open on GitHub.",
   "Lihat semua rilis & catatan versi →": "See all releases & version notes →",
   "Yang bisa dilakukan AzurePet": "What AzurePet can do",
@@ -1093,8 +1123,7 @@
   ", gulir ke bawah, klik": ", scroll down and click",
   "Pilih": "Choose",
   "untuk Mac M1/M2/M3/M4, atau": "for M1/M2/M3/M4 Macs, or",
-  "untuk Mac prosesor Intel. Ragu? Buka": "for Intel-based Macs. Not sure? Open",
-  "→ About This Mac, lihat baris “Chip” atau “Processor”.": "→ About This Mac and look at the “Chip” or “Processor” line.",
+  "untuk Mac prosesor Intel. Ragu? Klik logo Apple di pojok kiri atas layar → “About This Mac”, lalu lihat baris “Chip” atau “Processor”.": "for Intel-based Macs. Not sure? Click the Apple logo at the top-left of the screen → “About This Mac”, then look at the “Chip” or “Processor” line.",
   "Jalankan file": "Run the",
   "Kalau muncul": "If you see",
   ", klik": ", click",
@@ -1175,6 +1204,17 @@
   "Anonim — komentar darimu tampil sebagai": "Anonymous — your comment appears as",
   "Ingat username saya": "Remember my username",
   "Kirim komentar": "Post comment",
+  "Lampirkan gambar": "Attach image",
+  "PNG, JPG, WEBP, GIF · maksimal 3 gambar, 5 MB per gambar": "PNG, JPG, WEBP or GIF · up to 3 images, 5 MB each",
+  "Hapus gambar": "Remove image",
+  "Lampiran gambar": "Image attachment",
+  "Maksimal 3 gambar per komentar.": "At most 3 images per comment.",
+  "Hanya file gambar (PNG, JPG, WEBP, GIF).": "Images only (PNG, JPG, WEBP, GIF).",
+  "Gambar terlalu besar (maksimal 5 MB).": "That image is too big (5 MB max).",
+  "Mengunggah gambar…": "Uploading image…",
+  "Mengunggah…": "Uploading…",
+  "Gagal mengunggah gambar. Coba lagi.": "Could not upload the image. Try again.",
+  "Tunggu sebentar, gambarnya masih diunggah…": "Hold on, the image is still uploading…",
   "Masuk": "Sign in",
   "Memuat komentar…": "Loading comments…",
   "Masuk sebagai owner": "Sign in as owner",
@@ -1362,8 +1402,7 @@
    ", gulir ke bawah, klik": ", gulung ka handap, klik",
    "Pilih": "Pilih",
    "untuk Mac M1/M2/M3/M4, atau": "pikeun Mac M1/M2/M3/M4, atawa",
-   "untuk Mac prosesor Intel. Ragu? Buka": "pikeun Mac prosesor Intel. Ragu? Buka",
-   "→ About This Mac, lihat baris “Chip” atau “Processor”.": "→ About This Mac, tempo baris “Chip” atawa “Processor”.",
+   "untuk Mac prosesor Intel. Ragu? Klik logo Apple di pojok kiri atas layar → “About This Mac”, lalu lihat baris “Chip” atau “Processor”.": "pikeun Mac prosesor Intel. Teu yakin? Klik logo Apple di juru kénca luhur layar → “About This Mac”, tuluy tempo baris “Chip” atawa “Processor”.",
    "Jalankan file": "Jalankeun file",
    "Kalau muncul": "Mun muncul",
    ", klik": ", klik",
@@ -1444,6 +1483,17 @@
    "Anonim — komentar darimu tampil sebagai": "Anonim — komentar ti manéh tampil minangka",
    "Ingat username saya": "Inget username abdi",
    "Kirim komentar": "Kirim komentar",
+   "Lampirkan gambar": "Lampirkeun gambar",
+   "PNG, JPG, WEBP, GIF · maksimal 3 gambar, 5 MB per gambar": "PNG, JPG, WEBP, GIF · paling loba 3 gambar, 5 MB per gambar",
+   "Hapus gambar": "Hapus gambar",
+   "Lampiran gambar": "Lampiran gambar",
+   "Maksimal 3 gambar per komentar.": "Paling loba 3 gambar per komentar.",
+   "Hanya file gambar (PNG, JPG, WEBP, GIF).": "Ngan file gambar (PNG, JPG, WEBP, GIF).",
+   "Gambar terlalu besar (maksimal 5 MB).": "Gambarna gede teuing (paling loba 5 MB).",
+   "Mengunggah gambar…": "Keur ngunggah gambar…",
+   "Mengunggah…": "Keur ngunggah…",
+   "Gagal mengunggah gambar. Coba lagi.": "Gagal ngunggah gambar. Cobaan deui.",
+   "Tunggu sebentar, gambarnya masih diunggah…": "Sakedap, gambarna keur diunggah…",
    "Masuk": "Asup",
    "Memuat komentar…": "Keur ngamuat komentar…",
    "Masuk sebagai owner": "Asup salaku owner",
@@ -2443,7 +2493,19 @@
     const elOwnBox = $("cmOwnBox"), elToken = $("cmToken"), elOwnChip = $("cmOwnerChip");
     const elRepBar = $("cmRepBar"), elRepTo = $("cmRepTo");
     const elStatus = $("cmStatus"), elStatusText = $("cmStatusText");
+    const elAttach = $("cmAttach"), elFile = $("cmFile"), elLampiran = $("cmLampiran"), elAttachLabel = $("cmAttachLabel");
     if (!elCard) return;
+
+    /* ---------- lampiran gambar (1.52.16) ----------
+       Gambar diunggah ke Supabase Storage (bucket "komentar-lampiran", publik dibaca)
+       lalu URL-nya ikut dikirim bersama komentar. Server hanya menerima URL dari
+       bucket itu dan paling banyak 3 — lihat fungsi kirim_komentar() di database. */
+    const BUCKET   = "komentar-lampiran";
+    const MAKS_GAMBAR = 3;
+    const MAKS_BYTE   = 5 * 1024 * 1024;     // 5 MB, sama dengan batas bucket
+    const JENIS_OK    = ["image/png", "image/jpeg", "image/webp", "image/gif"];
+    let lampiran = [];                       // [{ url, nama }]
+    let sedangUnggah = 0;
 
     /* SB_KEY boleh "anon public" (eyJ...) maupun "publishable key" (sb_publishable_...)
        yang dipakai Supabase pada proyek baru. Keduanya sah untuk REST API. */
@@ -2527,6 +2589,127 @@
           }
           return data;
         });
+    }
+
+    /* ---------- lampiran gambar: unggah & pratinjau ---------- */
+    const urlPublik = (path) => SB_URL.replace(/\/+$/, "") + "/storage/v1/object/public/" + BUCKET + "/" + path;
+
+    function gambarLampiran() {
+      if (!elLampiran) return;
+      elLampiran.innerHTML = "";
+      elLampiran.hidden = lampiran.length === 0;
+      lampiran.forEach((g, i) => {
+        const kotak = document.createElement("div");
+        kotak.className = "cm-thumb";
+        const im = document.createElement("img");
+        im.src = g.url; im.alt = T("Lampiran gambar"); im.loading = "lazy"; im.referrerPolicy = "no-referrer";
+        kotak.appendChild(im);
+        const x = document.createElement("button");
+        x.type = "button";
+        x.title = T("Hapus gambar");
+        x.setAttribute("aria-label", T("Hapus gambar"));
+        x.textContent = "×";
+        x.addEventListener("click", () => { lampiran.splice(i, 1); gambarLampiran(); });
+        kotak.appendChild(x);
+        elLampiran.appendChild(kotak);
+      });
+      if (elAttach) elAttach.disabled = lampiran.length >= MAKS_GAMBAR;
+    }
+
+    /* gambar besar dikecilkan dulu di browser (maks 1600 px, JPEG) supaya
+       unggahan cepat dan kuota penyimpanan tidak cepat habis */
+    function kecilkan(berkas) {
+      if (berkas.size < 900 * 1024) return Promise.resolve(berkas);
+      return new Promise((selesai) => {
+        try {
+          const img = new Image();
+          const url = URL.createObjectURL(berkas);
+          img.onload = () => {
+            try {
+              const skala = Math.min(1, 1600 / Math.max(img.width, img.height));
+              const c = document.createElement("canvas");
+              c.width = Math.max(1, Math.round(img.width * skala));
+              c.height = Math.max(1, Math.round(img.height * skala));
+              c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+              c.toBlob((b) => { URL.revokeObjectURL(url); selesai(b || berkas); }, "image/jpeg", 0.86);
+            } catch (e) { URL.revokeObjectURL(url); selesai(berkas); }
+          };
+          img.onerror = () => { URL.revokeObjectURL(url); selesai(berkas); };
+          img.src = url;
+        } catch (e) { selesai(berkas); }
+      });
+    }
+
+    function unggahSatu(berkas) {
+      const ext = (berkas.type === "image/png" ? "png"
+        : berkas.type === "image/webp" ? "webp"
+        : berkas.type === "image/gif" ? "gif" : "jpg");
+      const path = "k/" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 9) + "." + ext;
+      const jenis = berkas.type || "image/jpeg";
+      return fetch(SB_URL.replace(/\/+$/, "") + "/storage/v1/object/" + BUCKET + "/" + path, {
+        method: "POST",
+        headers: {
+          "apikey": SB_KEY,
+          "Authorization": "Bearer " + SB_KEY,
+          "Content-Type": jenis,
+          "x-upsert": "false",
+          "cache-control": "31536000"
+        },
+        body: berkas
+      }).then((r) => {
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        return { url: urlPublik(path), nama: berkas.name || path };
+      });
+    }
+
+    function tambahBerkas(daftar) {
+      const berkas = Array.prototype.slice.call(daftar || []);
+      if (!berkas.length) return;
+      const sisa = MAKS_GAMBAR - lampiran.length;
+      if (sisa <= 0) { pesan(T("Maksimal 3 gambar per komentar."), "err"); return; }
+      berkas.slice(0, sisa).forEach((b) => {
+        if (JENIS_OK.indexOf(b.type) === -1) { pesan(T("Hanya file gambar (PNG, JPG, WEBP, GIF)."), "err"); return; }
+        if (b.size > MAKS_BYTE) { pesan(T("Gambar terlalu besar (maksimal 5 MB)."), "err"); return; }
+        sedangUnggah++;
+        if (elAttach) elAttach.disabled = true;
+        pesan(T("Mengunggah gambar…"));
+
+        const kotak = document.createElement("div");
+        kotak.className = "cm-thumb unggah";
+        kotak.textContent = T("Mengunggah…");
+        if (elLampiran) { elLampiran.hidden = false; elLampiran.appendChild(kotak); }
+
+        kecilkan(b).then(unggahSatu).then((hasil) => {
+          lampiran.push(hasil);
+          pesan("");
+        }).catch((e) => {
+          pesan(T("Gagal mengunggah gambar. Coba lagi."), "err");
+          console.warn("lampiran:", e && e.message);
+        }).then(() => {
+          sedangUnggah--;
+          if (kotak.parentNode) kotak.parentNode.removeChild(kotak);
+          gambarLampiran();
+          if (elAttach) elAttach.disabled = lampiran.length >= MAKS_GAMBAR || sedangUnggah > 0;
+        });
+      });
+      if ((daftar || []).length > sisa) pesan(T("Maksimal 3 gambar per komentar."), "err");
+    }
+
+    if (elAttach && elFile) {
+      elAttach.addEventListener("click", () => elFile.click());
+      elFile.addEventListener("change", () => { tambahBerkas(elFile.files); elFile.value = ""; });
+      /* tempel gambar langsung dari clipboard (Ctrl+V) — enak untuk screenshot bug */
+      elText.addEventListener("paste", (e) => {
+        const items = (e.clipboardData && e.clipboardData.items) || [];
+        const gambar2 = [];
+        for (let i = 0; i < items.length; i++) {
+          if (items[i].kind === "file" && /^image\//.test(items[i].type)) {
+            const f = items[i].getAsFile();
+            if (f) gambar2.push(f);
+          }
+        }
+        if (gambar2.length) { e.preventDefault(); tambahBerkas(gambar2); }
+      });
     }
 
     /* ---------- tampilan ---------- */
@@ -2665,6 +2848,27 @@
         tx.className = "cm-text";
         tx.textContent = esc(c.isi);
         body.appendChild(tx);
+      }
+
+      /* lampiran gambar (screenshot laporan bug) */
+      if (Array.isArray(c.gambar) && c.gambar.length) {
+        const gal = document.createElement("div");
+        gal.className = "cm-foto";
+        c.gambar.slice(0, MAKS_GAMBAR).forEach((u) => {
+          if (typeof u !== "string" || !/^https:\/\//i.test(u)) return;
+          const a = document.createElement("a");
+          a.href = u;
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+          const im = document.createElement("img");
+          im.src = u;
+          im.alt = T("Lampiran gambar");
+          im.loading = "lazy";
+          im.referrerPolicy = "no-referrer";
+          a.appendChild(im);
+          gal.appendChild(a);
+        });
+        if (gal.children.length) body.appendChild(gal);
       }
 
       const baris = document.createElement("div");
@@ -2854,7 +3058,7 @@
     function muat(flashId, diam) {
       if (!aktif) { kosong(T("Kolom komentar belum diaktifkan oleh pemilik situs.")); elStat.textContent = T("nonaktif"); return; }
       if (!diam) kosong(T("Memuat komentar…"));
-      api("/rest/v1/komentar?select=id,nama,isi,owner,diedit,dibuat,induk,balas_ke&order=dibuat.desc&limit=400")
+      api("/rest/v1/komentar?select=id,nama,isi,owner,diedit,dibuat,induk,balas_ke,gambar&order=dibuat.desc&limit=400")
         .then((rows) => {
           gambar(Array.isArray(rows) ? rows : []);
           if (flashId) {
@@ -2914,6 +3118,8 @@
         if (sisa > 0) { pesan(T("Sabar sebentar — coba lagi dalam ") + Math.ceil(sisa / 1000) + T(" detik."), "err"); return; }
       }
 
+      if (sedangUnggah > 0) { pesan(T("Tunggu sebentar, gambarnya masih diunggah…"), "err"); return; }
+
       elSend.disabled = true;
       pesan(balas ? T("Mengirim balasan…") : (token ? T("Mengirim komentar sebagai owner…") : T("Mengirim komentar…")));
 
@@ -2924,12 +3130,15 @@
           p_isi: isi,
           p_token: token || null,
           p_induk: balas ? balas.induk : null,
-          p_balas_ke: balas ? balas.ke : null
+          p_balas_ke: balas ? balas.ke : null,
+          p_gambar: lampiran.map((g) => g.url)
         })
       }).then((hasil) => {
         if (elRem.checked) { try { localStorage.setItem(LS_NAME, nama); } catch (e) {} }
         try { localStorage.setItem(LS_TIME, String(Date.now())); } catch (e) {}
         elText.value = "";
+        lampiran = [];
+        gambarLampiran();
         perbaruiJumlah();
         const adalahBalasan = !!balas;
         batalBalas();
@@ -3153,6 +3362,6 @@
   })();
 
 </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a5f335699d8e6cec',t:'MTc5NTQ2ODcyOQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a5f335699d8e6cec',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a60479131afae416',t:'MTc5NTY0OTc1OQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a60479131afae416',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a669760a0eeaaa11',t:'MTc5NjcwODY5Ng=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a669760a0eeaaa11',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a5f335699d8e6cec',t:'MTc5NTQ2ODcyOQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a5f335699d8e6cec',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a60479131afae416',t:'MTc5NTY0OTc1OQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a60479131afae416',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6698b3d8d2aea76',t:'MTc5NjcwOTU2NQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6698b3d8d2aea76',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
