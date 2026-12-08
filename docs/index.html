@@ -1928,16 +1928,62 @@
     });
   }
 
+  /* 1.52.16: hasil pencocokan disimpan di localStorage. Kalau api.github.com diblokir VPN,
+     kena batas 60 permintaan/jam, atau lambat, tombol tetap langsung menunjuk berkas yang
+     benar sejak halaman dibuka — tidak perlu menunggu (dan tidak pernah jatuh ke 404). */
+  const KUNCI_SIMPAN = "azurepet-tautan-v1";
+  /* 1.52.16: kalau api.github.com tidak bisa dihubungi sama sekali (VPN, jaringan kantor,
+     batas permintaan) halaman masih bisa memberi berkas yang benar lewat daftar di bawah.
+     Berkas di rilis lama tidak pernah dihapus GitHub, jadi tautan ini tidak akan 404. */
+  const CADANGAN = {
+    tag: "v1.52.16",
+    berkas: {
+      "AzurePet-arm64.dmg": "AzurePet-1.52.16-macOS-AppleSilicon.dmg",
+      "AzurePet-x64.dmg": "AzurePet-1.52.16-macOS-Intel.dmg",
+      "AzurePet-Windows-x86-Setup.exe": "AzurePet-1.52.16-Windows-x86-Setup.exe",
+      "AzurePet-Windows-x64-Setup.exe": "AzurePet-1.52.16-Windows-x64-Setup.exe",
+      "AzurePet-Windows-arm64-Setup.exe": "AzurePet-1.52.16-Windows-arm64-Setup.exe",
+      "AzurePet-Linux-x64.deb": "azurepet_1.52.16_amd64.1.deb",
+      "AzurePet-Linux-arm64.deb": "azurepet_1.52.16_arm64.deb",
+      "AzurePet-Linux-Arch-x64.pkg.tar.zst": "azurepet-1.52.16-1-x86_64.pkg.tar.zst",
+      "AzurePet-Linux-x64.AppImage": "AzurePet-1.52.16-x86_64.AppImage"
+    }
+  };
+  function petaCadangan() {
+    const peta = {};
+    document.querySelectorAll(".dl").forEach(a => {
+      const nama = CADANGAN.berkas[a.dataset.asset];
+      if (!nama) return;
+      peta[a.dataset.asset] = { url: REPO_URL + "/releases/download/" + CADANGAN.tag + "/" + nama, tag: CADANGAN.tag, jenis: "cadangan" };
+    });
+    return peta;
+  }
+  function simpanPeta(tag, peta) {
+    try { localStorage.setItem(KUNCI_SIMPAN, JSON.stringify({ waktu: Date.now(), tag: tag || "", peta })); } catch (e) {}
+  }
+  function bacaPeta() {
+    try {
+      const d = JSON.parse(localStorage.getItem(KUNCI_SIMPAN) || "null");
+      return d && d.peta ? d : null;
+    } catch (e) { return null; }
+  }
+
   (async () => {
+    const simpanan = bacaPeta();
+    if (simpanan) {
+      terapkanTautan(simpanan.peta);
+      if (simpanan.tag) pasangLencanaVersi(simpanan.tag);
+    } else {
+      terapkanTautan(petaCadangan());     // jaring pengaman: sudah benar sebelum API menjawab
+    }
     try {
       const kepala = { headers: { Accept: "application/vnd.github+json" } };
-      const [j1, j2] = await Promise.all([
-        fetch(API_RILIS + "/releases/latest", kepala),
-        fetch(API_RILIS + "/releases?per_page=15", kepala)
-      ]);
-      if (!j1.ok || !j2.ok) return;                 // jaringan / batas permintaan: biarkan apa adanya
-      const terbaru = await j1.json(), semua = await j2.json();
-      if (!terbaru || !Array.isArray(semua)) return;
+      // satu permintaan saja: rilis diurutkan GitHub dari yang paling baru
+      const r = await fetch(API_RILIS + "/releases?per_page=15", kepala);
+      if (!r.ok) return;                            // jaringan / batas permintaan: pakai simpanan
+      const semua = await r.json();
+      if (!Array.isArray(semua) || !semua.length) return;
+      const terbaru = semua.find(x => x && !x.draft && !x.prerelease) || semua[0];
       const asetTerbaru = (terbaru.assets || []).filter(a => a && a.name);
       // 1.51.4: lencana "Versi 1.12.0" di atas dulu tertulis mati; sekarang ikut rilis terbaru
       // 1.52.16: teks halaman, format model, dan daftar installer disamakan dengan rilis 1.52.16
@@ -1948,6 +1994,7 @@
         peta[a.dataset.asset] = pilihTautan(a.dataset.asset, asetTerbaru, semua, RELEASE_BASE, REPO_URL);
       });
       terapkanTautan(peta);
+      simpanPeta(terbaru.tag_name, peta);
     } catch (e) { /* offline: tautan tetap seperti semula */ }
   })();
 
@@ -2984,6 +3031,6 @@
   })();
 
 </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a5f335699d8e6cec',t:'MTc5NTQ2ODcyOQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a5f335699d8e6cec',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a60479131afae416',t:'MTc5NTY0OTc1OQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a60479131afae416',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6691429cb86ea82',t:'MTc5NjcwNDY4Nw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6691429cb86ea82',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a5f335699d8e6cec',t:'MTc5NTQ2ODcyOQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a5f335699d8e6cec',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a60479131afae416',t:'MTc5NTY0OTc1OQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a60479131afae416',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6696bf12e99514a',t:'MTc5NjcwODI4Mw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6696bf12e99514a',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+</body>
 </html>
