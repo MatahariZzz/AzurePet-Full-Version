@@ -1808,7 +1808,9 @@
 
   document.querySelectorAll(".dl").forEach(a => {
     const asset = a.dataset.asset;
-    a.href = RELEASE_BASE + asset;          // sudah benar sejak halaman dibuka
+    a.href = REPO_URL + "/releases/latest";  // 1.52.16: sementara ke halaman rilis dulu —
+                                             // nama berkas di rilis bisa ber-versi, jadi tautan
+                                             // langsung baru dipasang setelah dicocokkan (lihat bawah)
     a.target = "_blank";                    // unduhan tidak menghilangkan halaman ini
     a.rel = "noopener";
     a.addEventListener("click", (ev) => {
@@ -1856,12 +1858,39 @@
     });
   }
 
+  /* 1.52.16: dulu pencocokan berkas memakai nama yang SAMA PERSIS ("AzurePet-Windows-x64-Setup.exe").
+     Rilis 1.52.16 menamai berkasnya dengan versi di dalamnya ("AzurePet-1.52.16-Windows-x64-Setup.exe"),
+     jadi semua tombol berakhir 404. Sekarang tiap tombol punya pola yang menerima dua-duanya. */
+  const POLA_ASET = {
+    "AzurePet-arm64.dmg":              [/^AzurePet.*(AppleSilicon|arm64).*\.dmg$/i],
+    "AzurePet-x64.dmg":                [/^AzurePet.*(Intel|x64).*\.dmg$/i],
+    "AzurePet-Windows-x86-Setup.exe":  [/^AzurePet.*Windows[-.]x86[-.]Setup\.exe$/i],
+    "AzurePet-Windows-x64-Setup.exe":  [/^AzurePet.*Windows[-.]x64[-.]Setup\.exe$/i],
+    "AzurePet-Windows-arm64-Setup.exe":[/^AzurePet.*Windows[-.]arm64[-.]Setup\.exe$/i],
+    "AzurePet-Linux-x64.deb":          [/^azurepet[._-].*amd64.*\.deb$/i, /^AzurePet.*Linux[-.]x64.*\.deb$/i],
+    "AzurePet-Linux-arm64.deb":        [/^azurepet[._-].*arm64.*\.deb$/i, /^AzurePet.*Linux[-.]arm64.*\.deb$/i],
+    "AzurePet-Linux-Arch-x64.pkg.tar.zst": [/^azurepet.*x86_64.*\.pkg\.tar\.zst$/i, /^AzurePet.*Arch.*\.pkg\.tar\.zst$/i],
+    "AzurePet-Linux-x64.AppImage":     [/^AzurePet.*x86_64\.AppImage$/i, /^AzurePet.*\.AppImage$/i]
+  };
+  function cariAset(nama, daftar) {
+    const aset = (daftar || []).filter(a => a && a.name);
+    const pas = aset.find(a => a.name === nama);        // nama persis: paling diutamakan
+    if (pas) return pas;
+    for (const pola of (POLA_ASET[nama] || [])) {
+      const kena = aset.find(a => pola.test(String(a.name)));
+      if (kena) return kena;
+    }
+    return null;
+  }
+
   function pilihTautan(nama, asetTerbaru, rilisLain, dasar, repo) {
-    if (asetTerbaru.indexOf(nama) >= 0) return { url: dasar + nama, tag: "", jenis: "terbaru" };
+    const a = cariAset(nama, asetTerbaru);
+    if (a) return { url: dasar + a.name, tag: "", jenis: "terbaru" };
     for (const r of (rilisLain || [])) {
       if (!r || r.draft || r.prerelease) continue;
-      if ((r.assets || []).some(x => x && x.name === nama)) {
-        return { url: repo + "/releases/download/" + r.tag_name + "/" + nama, tag: r.tag_name, jenis: "lama" };
+      const b = cariAset(nama, r.assets);
+      if (b) {
+        return { url: repo + "/releases/download/" + r.tag_name + "/" + b.name, tag: r.tag_name, jenis: "lama" };
       }
     }
     return { url: "", tag: "", jenis: "tidak-ada" };
@@ -1909,7 +1938,7 @@
       if (!j1.ok || !j2.ok) return;                 // jaringan / batas permintaan: biarkan apa adanya
       const terbaru = await j1.json(), semua = await j2.json();
       if (!terbaru || !Array.isArray(semua)) return;
-      const asetTerbaru = (terbaru.assets || []).map(a => a && a.name).filter(Boolean);
+      const asetTerbaru = (terbaru.assets || []).filter(a => a && a.name);
       // 1.51.4: lencana "Versi 1.12.0" di atas dulu tertulis mati; sekarang ikut rilis terbaru
       // 1.52.16: teks halaman, format model, dan daftar installer disamakan dengan rilis 1.52.16
       if (terbaru.tag_name) pasangLencanaVersi(terbaru.tag_name);
@@ -2956,5 +2985,5 @@
 
 </script>
 <script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a5f335699d8e6cec',t:'MTc5NTQ2ODcyOQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a5f335699d8e6cec',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a60479131afae416',t:'MTc5NTY0OTc1OQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a60479131afae416',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6686bde79b82f6c',t:'MTc5NjY5Nzc5NA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6686bde79b82f6c',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6691429cb86ea82',t:'MTc5NjcwNDY4Nw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6691429cb86ea82',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
