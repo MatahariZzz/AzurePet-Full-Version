@@ -2028,6 +2028,115 @@
   let rlMemuat = false;     // sedang memuat halaman berikutnya?
   let rlGagal = false;
 
+  /* 1.52.16: api.github.com kadang tidak bisa dihubungi (VPN, jaringan kantor) atau kena
+     batas 60 permintaan/jam per IP. Dulu bagian ini lalu menampilkan "Daftar versi tidak
+     bisa dimuat". Sekarang ada dua jaring pengaman: simpanan localStorage dari kunjungan
+     yang berhasil, dan daftar cadangan di bawah ini. */
+  const RILIS_CADANGAN = [
+    {
+      "tag_name": "v1.52.16",
+      "name": "AzurePet 1.52.16",
+      "published_at": "2026-12-08T02:37:29Z",
+      "html_url": "https://github.com/MatahariZzz/AzurePet-Full-Version/releases/tag/v1.52.16",
+      "body": "(INDONESIAN LANGUAGE VERSION)\r\n\r\nKalau 1.12.0 masih AzurePet \"diam\" — karakter 3D yang cuma jalan-jalan, tanpa obrolan dan tanpa pembaruan otomatis — maka 1.52.16 sudah jadi karakter yang benar-benar bisa diajak ngobrol.\r\n\r\nLompatan besarnya:\r\n\r\n    Obrolan AI per karakter (Gemini): persona 104 karakter Blue Archive, balon percakapan bergradasi warna karakter, kotak obrolan kecil di depan karakter, plus jendela Chat bertab untuk semua karakter.\r\n    Karakter saling mengobrol, punya ingatan percakapan dengan karakter lain, buku harian harian, dan pemeriksa mutu aksen/topik event.\r\n    Pembaruan otomatis dengan jendela pembaruan sendiri (pink), lengkap dengan catatan rilis.\r\n    3 bahasa (Indonesia / English / Basa Sunda) dikunci dari installer, plus tema terang-gelap.\r\n    Satu jendela panggung untuk sampai 12 karakter, ikut desktop virtual & taskbar (Windows).\r\n    Jenis model makin banyak: sekarang .glb, .gltf, .vrm, .fbx, .dae, .pmx, .pmd (1.52.16), dan tersedia untuk Windows (32-bit & ARM), macOS (Intel & Apple Silicon), serta Linux (deb, Arch, AppImage).\r\n\r\n(ENGLISH VERSION)\r\n\r\nIf 1.12.0 still left AzurePet as a \"silent\" character — a 3D character that just walks around, withou",
+      "assets": [
+        {
+          "name": "azurepet-1.52.16-1-x86_64.pkg.tar.zst",
+          "size": 75334815
+        },
+        {
+          "name": "AzurePet-1.52.16-macOS-AppleSilicon.dmg",
+          "size": 97431360
+        },
+        {
+          "name": "AzurePet-1.52.16-macOS-Intel.dmg",
+          "size": 105024981
+        },
+        {
+          "name": "AzurePet-1.52.16-Windows-arm64-Setup.exe",
+          "size": 69262241
+        },
+        {
+          "name": "AzurePet-1.52.16-Windows-x64-Setup.exe",
+          "size": 72784399
+        },
+        {
+          "name": "AzurePet-1.52.16-Windows-x86-Setup.exe",
+          "size": 68559334
+        },
+        {
+          "name": "AzurePet-1.52.16-x86_64.AppImage",
+          "size": 90171896
+        },
+        {
+          "name": "azurepet_1.52.16_amd64.1.deb",
+          "size": 71363092
+        },
+        {
+          "name": "azurepet_1.52.16_arm64.deb",
+          "size": 66430680
+        }
+      ]
+    },
+    {
+      "tag_name": "v1.12.0",
+      "name": "v1.12.0",
+      "published_at": "2026-11-22T05:30:59Z",
+      "html_url": "https://github.com/MatahariZzz/AzurePet-Full-Version/releases/tag/v1.12.0",
+      "body": "",
+      "assets": [
+        {
+          "name": "AzurePet-arm64.dmg",
+          "size": 76687399
+        },
+        {
+          "name": "AzurePet-Linux-Arch-x64.pkg.tar.zst",
+          "size": 74531592
+        },
+        {
+          "name": "AzurePet-Linux-arm64.deb",
+          "size": 65789116
+        },
+        {
+          "name": "AzurePet-Linux-x64.AppImage",
+          "size": 80024768
+        },
+        {
+          "name": "AzurePet-Linux-x64.deb",
+          "size": 70700472
+        },
+        {
+          "name": "AzurePet-Windows-arm64-Setup.exe",
+          "size": 69036002
+        },
+        {
+          "name": "AzurePet-Windows-x64-Setup.exe",
+          "size": 72557125
+        },
+        {
+          "name": "AzurePet-Windows-x86-Setup.exe",
+          "size": 68328884
+        },
+        {
+          "name": "AzurePet-x64.dmg",
+          "size": 87292601
+        }
+      ]
+    }
+  ];
+  const KUNCI_RILIS = "azurepet-rilis-v1";
+  function rlSimpan(data) {
+    try {
+      localStorage.setItem(KUNCI_RILIS, JSON.stringify({ waktu: Date.now(), data: data.slice(0, 60) }));
+    } catch (e) {}
+  }
+  function rlSimpanan() {
+    try {
+      const d = JSON.parse(localStorage.getItem(KUNCI_RILIS) || "null");
+      return d && Array.isArray(d.data) && d.data.length ? d.data : null;
+    } catch (e) { return null; }
+  }
+
   function rlUkuran(b) {
     if (!b || b < 1024) return "";
     if (b < 1048576) return Math.round(b / 1024) + " KB";
@@ -2048,14 +2157,17 @@
     /* nama file installer diubah menjadi label yang mudah dibaca;
        file yang tidak dikenal ditampilkan apa adanya */
     const n = String(nama || "");
-    if (/arm64\.dmg$/i.test(n))       return "macOS · Apple Silicon";
-    if (/x64\.dmg$/i.test(n))         return "macOS · Intel";
+    /* 1.52.16: nama berkas sekarang membawa versi di dalamnya
+       ("AzurePet-1.52.16-macOS-Intel.dmg", "azurepet_1.52.16_amd64.1.deb"),
+       jadi polanya dibuat menerima dua gaya penamaan. */
+    if (/(AppleSilicon|arm64).*\.dmg$/i.test(n)) return "macOS · Apple Silicon";
+    if (/(macOS-Intel|x64\.dmg$)/i.test(n))      return "macOS · Intel";
     if (/Windows-x86-Setup\.exe$/i.test(n))   return "Windows · 32-bit (x86)";
     if (/Windows-x64-Setup\.exe$/i.test(n))   return "Windows · 64-bit (x64)";
     if (/Windows-arm64-Setup\.exe$/i.test(n)) return "Windows · ARM64";
-    if (/Arch.*\.pkg\.tar\.zst$/i.test(n))    return "Arch · paket resmi (.pkg.tar.zst)";
-    if (/Linux-arm64\.deb$/i.test(n)) return "Linux · ARM64 (.deb)";
-    if (/Linux-x64\.deb$/i.test(n))   return "Linux · x64 (.deb)";
+    if (/\.pkg\.tar\.zst$/i.test(n))          return "Arch · paket resmi (.pkg.tar.zst)";
+    if (/arm64.*\.deb$/i.test(n))     return "Linux · ARM64 (.deb)";
+    if (/(amd64|x64).*\.deb$/i.test(n)) return "Linux · x64 (.deb)";
     if (/\.AppImage$/i.test(n))       return "Linux · AppImage (universal)";
     return n;
   }
@@ -2203,6 +2315,15 @@
         const link = res.headers ? res.headers.get("Link") || "" : "";
         return res.json().then((data) => ({ data: data, adaNext: /rel="next"/.test(link) }));
       })
+      .catch((e) => {
+        if (hal !== 1) throw e;                  // halaman lanjutan: biarkan "Coba lagi"
+        const simpanan = rlSimpanan();
+        rlData = simpanan || RILIS_CADANGAN.slice();
+        rlHalaman = 1;
+        rlAdaLagi = false;
+        rlGagal = false;
+        return true;
+      })
       .then((hasil) => {
         const baru = (Array.isArray(hasil.data) ? hasil.data : [])
           .filter((r) => !r.draft && !r.prerelease);
@@ -2211,6 +2332,7 @@
         /* halaman penuh + ada "next" = kemungkinan masih ada rilis lagi */
         rlAdaLagi = hasil.adaNext || (Array.isArray(hasil.data) && hasil.data.length >= RL_PER_HALAMAN);
         rlGagal = false;
+        rlSimpan(rlData);
         return true;
       });
   }
@@ -3031,6 +3153,6 @@
   })();
 
 </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a5f335699d8e6cec',t:'MTc5NTQ2ODcyOQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a5f335699d8e6cec',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a60479131afae416',t:'MTc5NTY0OTc1OQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a60479131afae416',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6696bf12e99514a',t:'MTc5NjcwODI4Mw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6696bf12e99514a',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a5f335699d8e6cec',t:'MTc5NTQ2ODcyOQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a5f335699d8e6cec',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a60479131afae416',t:'MTc5NTY0OTc1OQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a60479131afae416',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a669760a0eeaaa11',t:'MTc5NjcwODY5Ng=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a669760a0eeaaa11',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
