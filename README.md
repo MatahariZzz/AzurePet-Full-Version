@@ -1,5 +1,6 @@
 # AzurePet 1.52.16
 
+
 Karakter 3D yang hidup di desktop. Bisa berjalan-jalan sendiri, diangkat dengan kursor, diganti
 modelnya, dan diajak ngobrol (teks di balon obrolan). Tersedia untuk **Windows, macOS, dan Linux**.
 
