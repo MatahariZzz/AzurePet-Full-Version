@@ -1,4 +1,4 @@
-# AzurePet
+# AzurePet 1.61.00
 
 <p align="center">
   <img src="icon.png" width="140" alt="AzurePet">
